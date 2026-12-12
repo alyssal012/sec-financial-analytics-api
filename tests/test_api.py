@@ -19,23 +19,23 @@ class FakeSECClient:
             "facts": {"us-gaap": {
                 "Revenues": {"units": {"USD": [
                     {"start": "2024-01-01", "end": "2024-12-31", "val": 1000,
-                     "fy": 2024, "fp": "FY", "form": "10-K", "file": "2025-02-01"}
+                     "fy": 2024, "fp": "FY", "form": "10-K", "filed": "2025-02-01"}
                 ]}},
                 "NetIncomeLoss": {"units": {"USD": [
                     {"start": "2024-01-01", "end": "2024-12-31", "val": 100,
-                     "fy": 2024, "fp": "FY", "form": "10-K", "file": "2025-02-01"}
+                     "fy": 2024, "fp": "FY", "form": "10-K", "filed": "2025-02-01"}
                 ]}},
                 "ResearchAndDevelopmentExpense": {"units": {"USD": [
                     {"start": "2024-01-01", "end": "2024-12-31", "val": 120,
-                     "fy": 2024, "fp": "FY", "form": "10-K", "file": "2025-02-01"}
+                     "fy": 2024, "fp": "FY", "form": "10-K", "filed": "2025-02-01"}
                 ]}},
                 "SellingAndMarketingExpense": {"units": {"USD": [
                     {"start": "2024-01-01", "end": "2024-12-31", "val": 80,
-                     "fy": 2024, "fp": "FY", "form": "10-K", "file": "2025-02-01"}
+                     "fy": 2024, "fp": "FY", "form": "10-K", "filed": "2025-02-01"}
                 ]}},
                 "GeneralAndAdministrativeExpense": {"units": {"USD": [
                     {"start": "2024-01-01", "end": "2024-12-31", "val": 50,
-                     "fy": 2024, "fp": "FY", "form": "10-K", "file": "2025-02-01"}
+                     "fy": 2024, "fp": "FY", "form": "10-K", "filed": "2025-02-01"}
                 ]}},
             }}
         }

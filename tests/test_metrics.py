@@ -46,7 +46,7 @@ def test_extracts_quarterly_revenue_fact():
     sample = {
         "facts": {"us-gaap": {"Revenues": {"units": {"USD": [{
             "start": "2025-01-01", "end": "2025-03-31", "val": 100,
-            "fy": 2025, "fp": "Q1", "form": "10-Q", "file": "2025-05-01",
+            "fy": 2025, "fp": "Q1", "form": "10-Q", "filed": "2025-05-01",
         }]}}}}
     }
     result = extract_periods(sample, ("Revenues",), "quarterly")
@@ -59,19 +59,19 @@ def test_q3_ytd_uses_prior_six_month_cumulative_value():
         "facts": {"us-gaap": {"Revenues": {"units": {"USD": [
             {
                 "start": "2025-01-01", "end": "2025-03-31", "val": 100,
-                "fy": 2025, "fp": "Q1", "form": "10-Q", "file": "2025-05-01",
+                "fy": 2025, "fp": "Q1", "form": "10-Q", "filed": "2025-05-01",
             },
             {
                 "start": "2025-04-01", "end": "2025-06-30", "val": 110,
-                "fy": 2025, "fp": "Q2", "form": "10-Q", "file": "2025-08-01",
+                "fy": 2025, "fp": "Q2", "form": "10-Q", "filed": "2025-08-01",
             },
             {
                 "start": "2025-01-01", "end": "2025-06-30", "val": 210,
-                "fy": 2025, "fp": "Q2", "form": "10-Q", "file": "2025-08-01",
+                "fy": 2025, "fp": "Q2", "form": "10-Q", "filed": "2025-08-01",
             },
             {
                 "start": "2025-01-01", "end": "2025-09-30", "val": 330,
-                "fy": 2025, "fp": "Q3", "form": "10-Q", "file": "2025-11-01",
+                "fy": 2025, "fp": "Q3", "form": "10-Q", "filed": "2025-11-01",
             },
         ]}}}}
     }
@@ -80,3 +80,15 @@ def test_q3_ytd_uses_prior_six_month_cumulative_value():
     assert q3["value"] == 120
     assert q3["derived"] is True
 
+
+
+def test_restated_value_from_latest_filing_wins():
+    sample = {"facts": {"us-gaap": {"Revenues": {"units": {"USD": [
+        {"start": "2024-01-01", "end": "2024-12-31", "val": 900,
+         "fy": 2024, "fp": "FY", "form": "10-K", "filed": "2025-02-01"},
+        {"start": "2024-01-01", "end": "2024-12-31", "val": 1000,
+         "fy": 2025, "fp": "FY", "form": "10-K", "filed": "2026-02-01"},
+    ]}}}}}
+    result = extract_periods(sample, ("Revenues",), "annual")
+    assert result[0]["value"] == 1000
+    assert result[0]["filed"] == "2026-02-01"

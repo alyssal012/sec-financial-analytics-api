@@ -59,7 +59,7 @@ def extract_periods(
         if period == "quarterly" and not 70 <= duration <= 110:
             continue
         key = (start, end)
-        if key not in candidates or row.get("file", "") > candidates[key].get("file", ""):
+        if key not in candidates or row.get("filed", "") > candidates[key].get("filed", ""):
             candidates[key] = row
 
     observations = [
@@ -69,7 +69,7 @@ def extract_periods(
             "value": row["val"],
             "fiscal_year": row.get("fy"),
             "fiscal_period": row.get("fp"),
-            "filed": row.get("file"),
+            "filed": row.get("filed"),
             "form": row.get("form"),
             "tag": tag,
         }
@@ -105,7 +105,7 @@ def extract_periods(
                 "value": row["val"] - previous["val"],
                 "fiscal_year": row.get("fy"),
                 "fiscal_period": row.get("fp"),
-                "filed": row.get("file"),
+                "filed": row.get("filed"),
                 "form": row.get("form"),
                 "tag": tag,
                 "derived": True,
