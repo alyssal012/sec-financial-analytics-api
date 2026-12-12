@@ -38,6 +38,24 @@ def _unit_rows(facts: dict[str, Any], tags: tuple[str, ...]) -> tuple[str, list[
     raise LookupError(f"No supported XBRL fact found. Tags checked: {', '.join(tags)}")
 
 
+def _original_reports(rows: list[dict[str, Any]]) -> dict[tuple[str, str], dict[str, Any]]:
+    """Map each (start, end) period to the earliest filing that reported it.
+
+    Later filings repeat older figures for comparison, and SEC's fy/fp fields
+    describe the filing, not the period. The first filing to report a period
+    carries the correct fiscal year and fiscal period labels for it.
+    """
+    originals: dict[tuple[str, str], dict[str, Any]] = {}
+    for row in rows:
+        start, end, filed = row.get("start"), row.get("end"), row.get("filed")
+        if not start or not end or not filed:
+            continue
+        key = (start, end)
+        if key not in originals or filed < originals[key]["filed"]:
+            originals[key] = row
+    return originals
+
+
 def extract_periods(
     facts: dict[str, Any],
     tags: tuple[str, ...],
@@ -48,6 +66,7 @@ def extract_periods(
         raise ValueError("period must be 'quarterly' or 'annual'")
 
     tag, rows = _unit_rows(facts, tags)
+    originals = _original_reports(rows)
     candidates: dict[tuple[str, str], dict[str, Any]] = {}
     for row in rows:
         start, end = row.get("start"), row.get("end")
@@ -67,8 +86,8 @@ def extract_periods(
             "period_start": start,
             "period_end": end,
             "value": row["val"],
-            "fiscal_year": row.get("fy"),
-            "fiscal_period": row.get("fp"),
+            "fiscal_year": originals.get((start, end), row).get("fy"),
+            "fiscal_period": originals.get((start, end), row).get("fp"),
             "filed": row.get("filed"),
             "form": row.get("form"),
             "tag": tag,
@@ -99,12 +118,13 @@ def extract_periods(
             if not prior:
                 continue
             previous = max(prior, key=lambda candidate: candidate["end"])
+            labels = originals.get((row["start"], row["end"]), row)
             observations.append({
                 "period_start": (date.fromisoformat(previous["end"]) + timedelta(days=1)).isoformat(),
                 "period_end": row["end"],
                 "value": row["val"] - previous["val"],
-                "fiscal_year": row.get("fy"),
-                "fiscal_period": row.get("fp"),
+                "fiscal_year": labels.get("fy"),
+                "fiscal_period": labels.get("fp"),
                 "filed": row.get("filed"),
                 "form": row.get("form"),
                 "tag": tag,

@@ -92,3 +92,15 @@ def test_restated_value_from_latest_filing_wins():
     result = extract_periods(sample, ("Revenues",), "annual")
     assert result[0]["value"] == 1000
     assert result[0]["filed"] == "2026-02-01"
+
+
+def test_fiscal_year_label_comes_from_original_report():
+    sample = {"facts": {"us-gaap": {"Revenues": {"units": {"USD": [
+        {"start": "2018-09-30", "end": "2019-09-28", "val": 260,
+         "fy": 2019, "fp": "FY", "form": "10-K", "filed": "2019-10-31"},
+        {"start": "2018-09-30", "end": "2019-09-28", "val": 260,
+         "fy": 2021, "fp": "FY", "form": "10-K", "filed": "2021-10-29"},
+    ]}}}}}
+    result = extract_periods(sample, ("Revenues",), "annual")
+    assert result[0]["fiscal_year"] == 2019
+    assert result[0]["filed"] == "2021-10-29"
